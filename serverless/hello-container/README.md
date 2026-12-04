@@ -12,18 +12,20 @@ $ curl "https://<your service URL>/?name=OVHcloud"
 
 ## Deploy the published image
 
-The image is public, built from this folder for `linux/amd64`, and tagged with the commit it was built from:
+The image is public, built from this folder for `linux/amd64`:
 
 ```text
-i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:50afb784
+i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:1.0.0
 ```
+
+The same image is also tagged `50afb784`, the commit it was built from.
 
 - **Console**: Public Cloud > Serverless > Containers > **Create a container**, paste the image as the container image, keep the port on automatic (the image exposes 8080), create.
 - **CLI** ([ovhcloud-cli](https://github.com/ovh/ovhcloud-cli)):
 
   ```bash
   ovhcloud cloud serverless container deploy --name hello \
-    --image i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:50afb784 --env GREETING=Bonjour
+    --image i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:1.0.0 --env GREETING=Bonjour
   ```
 
 ## Build your own
@@ -56,7 +58,9 @@ curl localhost:8080
 ## Maintainers: publish a new version
 
 ```bash
-docker buildx build --platform linux/amd64 -t i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:$(git rev-parse --short=8 HEAD) --push .
+docker buildx build --platform linux/amd64 \
+  -t i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:<version> \
+  -t i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:$(git rev-parse --short=8 HEAD) --push .
 ```
 
-A tag is the short commit the image was built from and is never overwritten. The console prefill and the documentation point at a fixed tag: update them when you publish a new one.
+Each image carries a version and the short commit it was built from. Tags are never overwritten: publish a new version instead. The console prefill and the documentation point at a fixed version: update them when you publish a new one.
