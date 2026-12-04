@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 FROM python:3.12-slim
 
+LABEL org.opencontainers.image.source="https://github.com/ovh/public-cloud-examples/tree/main/serverless/hello-container" \
+      org.opencontainers.image.description="Hello world for OVHcloud Serverless containers" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
 WORKDIR /app
 COPY app.py .
 
