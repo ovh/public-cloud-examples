@@ -12,10 +12,10 @@ $ curl "https://<your service URL>/?name=OVHcloud"
 
 ## Deploy the published image
 
-The image is public, built from this folder for `linux/amd64`:
+The image is public, built from this folder for `linux/amd64`, and tagged with the commit it was built from:
 
 ```text
-<registry>/serverless-examples/hello:1.0.0
+i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:50afb784
 ```
 
 - **Console**: Public Cloud > Serverless > Containers > **Create a container**, paste the image as the container image, keep the port on automatic (the image exposes 8080), create.
@@ -23,7 +23,7 @@ The image is public, built from this folder for `linux/amd64`:
 
   ```bash
   ovhcloud cloud serverless container deploy --name hello \
-    --image <registry>/serverless-examples/hello:1.0.0 --env GREETING=Bonjour
+    --image i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:50afb784 --env GREETING=Bonjour
   ```
 
 ## Build your own
@@ -56,7 +56,7 @@ curl localhost:8080
 ## Maintainers: publish a new version
 
 ```bash
-docker buildx build --platform linux/amd64 -t <registry>/serverless-examples/hello:<version> --push .
+docker buildx build --platform linux/amd64 -t i89n3905.eu-west-par.container-registry.ovh.net/serverless-examples/hello:$(git rev-parse --short=8 HEAD) --push .
 ```
 
-Tags are immutable: publish a new version, never overwrite one. The console prefill and the documentation point at a fixed tag.
+A tag is the short commit the image was built from and is never overwritten. The console prefill and the documentation point at a fixed tag: update them when you publish a new one.
