@@ -1,0 +1,62 @@
+# Hello world: OVHcloud Serverless container
+
+The smallest useful container for [OVHcloud Serverless](https://www.ovhcloud.com/en/public-cloud/): one Python file, no dependency.
+Open its URL in a browser and you get a small page; call it with `curl` and you get JSON.
+
+```console
+$ curl "https://<your service URL>/?name=OVHcloud"
+{"message": "Hello, OVHcloud!", "instance": {"startedAt": "2026-12-04T13:25:04Z", "uptimeSeconds": 0, "requests": 1, "coldStart": true}}
+```
+
+`instance` tells you which instance answered and since when: the first request after a scale to zero is the `coldStart` one.
+
+## Deploy the published image
+
+The image is public, built from this folder for `linux/amd64`:
+
+```text
+<registry>/serverless-examples/hello:1.0.0
+```
+
+- **Console**: Public Cloud > Serverless > Containers > **Create a container**, paste the image as the container image, keep the port on automatic (the image exposes 8080), create.
+- **CLI** ([ovhcloud-cli](https://github.com/ovh/ovhcloud-cli)):
+
+  ```bash
+  ovhcloud cloud serverless container deploy --name hello \
+    --image <registry>/serverless-examples/hello:1.0.0 --env GREETING=Bonjour
+  ```
+
+## Build your own
+
+```bash
+docker build --platform linux/amd64 -t <your registry>/hello:1.0.0 .
+docker push <your registry>/hello:1.0.0
+```
+
+The platform runs `linux/amd64` images only: keep `--platform linux/amd64` when you build on an ARM laptop.
+
+Run it locally:
+
+```bash
+docker run --rm -p 8080:8080 <your registry>/hello:1.0.0
+curl localhost:8080
+```
+
+## What the platform expects from a container
+
+| | |
+|---|---|
+| Port | Listen on `$PORT`, set by the platform. `EXPOSE` tells the platform which port to use when the service does not declare one (8080 otherwise) |
+| Bind address | `0.0.0.0`, not `127.0.0.1` |
+| Ready | The instance gets traffic once it accepts TCP connections on that port. `/healthz` is here for an optional HTTP probe |
+| Logs | Write to stdout and stderr |
+| Configuration | Environment variables of the service, here `GREETING` |
+| Architecture | `linux/amd64` |
+
+## Maintainers: publish a new version
+
+```bash
+docker buildx build --platform linux/amd64 -t <registry>/serverless-examples/hello:<version> --push .
+```
+
+Tags are immutable: publish a new version, never overwrite one. The console prefill and the documentation point at a fixed tag.

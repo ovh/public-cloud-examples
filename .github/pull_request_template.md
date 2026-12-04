@@ -14,6 +14,7 @@
  - [ ] 💿 Databases & Analytics (DBs, Data Platform, LDP...) 💿
  - [ ] 📁 Storage (Object Storage, Block Storage...) 📁
  - [ ] ⎈ Containers & Orchestration (Kubernetes, Registry, Rancher...) ⎈
+ - [ ] ⚡ Serverless (Containers, Functions) ⚡
  - [ ] 🔒 IAM/KMS 🔒
  - [ ] 🛜 Network 🛜
  - [ ] 🏗️ IaC 🏗️ 
