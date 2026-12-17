@@ -39,8 +39,8 @@ export KMS_USER=kms-encrypt-decrypt-user
 Get the IAM URN and the REST endpoint of the KMS:
 
 ```bash
-OKMS_URN=$(ovhcloud okms get $KMS_RESTAPI_OKMSID -o json | jq -r .iam.urn)
-KMS_RESTAPI_ENDPOINT=$(ovhcloud okms get $KMS_RESTAPI_OKMSID -o json | jq -r .restEndpoint)
+OKMS_URN=$(ovhcloud okms get $KMS_RESTAPI_OKMSID -o 'iam.urn')
+KMS_RESTAPI_ENDPOINT=$(ovhcloud okms get $KMS_RESTAPI_OKMSID -o 'restEndpoint')
 
 echo $OKMS_URN       # urn:v1:eu:resource:okms:<okms-id>
 echo $KMS_RESTAPI_ENDPOINT  # https://<region>.okms.ovh.net
@@ -63,7 +63,7 @@ ovhcloud iam user create \
 Get the IAM URN of the user:
 
 ```bash
-USER_URN=$(ovhcloud iam user get $KMS_USER -o json | jq -r .urn)
+USER_URN=$(ovhcloud iam user get $KMS_USER -o 'urn')
 
 echo $USER_URN  # urn:v1:eu:identity:user:<nic-handle>/kms-encrypt-decrypt-user
 ```
@@ -99,14 +99,14 @@ PAT_TOKEN=$(ovhcloud iam user token create $KMS_USER \
   --name pat-kms-$KMS_RESTAPI_OKMSID \
   --description "PAT for KMS $KMS_RESTAPI_OKMSID (serviceKey get/encrypt/decrypt only)" \
   --expiresIn 7776000 \
-  -o json | jq -r .details.token)
+  -o 'details.token')
 
 echo $PAT_TOKEN
 ```
 
 `--expiresIn 7776000` makes the token expire after 90 days. Rotate it before it expires.
 
-Note: If `PAT_TOKEN` is `null`, run the command without `-o json | jq ...` and check the error message.
+Note: If `PAT_TOKEN` is empty or you get `unknown parameter details.token`, the token creation failed (for example, a token with the same name already exists). Run the command without `-o 'details.token'` to see the error message.
 
 ### Test the permissions
 
